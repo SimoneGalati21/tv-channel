@@ -15,10 +15,12 @@ Solo flussi gratuiti e pubblici delle emittenti; alcuni funzionano solo da conne
 - Filtri: Tutti, Preferiti, Rai, Mediaset, Discovery, Altri. Il filtro scelto resta salvato.
 - **Riprendi**: riapre l'ultimo canale visto, anche dopo aver chiuso l'app.
 - Preferiti in testa alla lista.
+- **Stasera in TV**: la prima serata di tutti i canali; OK o clic su una riga apre il canale.
+- **Canali non raggiungibili**: all'avvio e ogni 30 minuti l'app controlla i flussi e segna "Non raggiungibile" quelli che rispondono con un errore. I canali che il browser non può controllare (per esempio Rai, che blocca le richieste da altri siti ma parte col lettore della TV) non vengono segnati.
 
 **Durante la visione**
 - Barra in basso con logo, titolo, avanzamento, programma successivo, ora e risoluzione.
-- Pulsanti: Canali, Precedente, Successivo, Ultimo canale, Preferito, Audio (lingua, se il canale ha più tracce), Formato (Adatta / Riempi / Estendi), Timer (ferma la riproduzione dopo 30–120 minuti), Schermo intero (PC e smartphone; anche doppio clic sul video).
+- Pulsanti: Canali, Precedente, Successivo, Ultimo canale, Preferito, Audio (lingua, se il canale ha più tracce), Formato (Adatta / Riempi / Estendi), Timer (ferma la riproduzione dopo 30–120 minuti), Schermo intero (PC e smartphone; anche doppio clic sul video), Finestra (picture-in-picture, PC e smartphone), **Guida** (programmazione di oggi e domani del canale in onda).
 - **Riconnessione automatica**: se la rete cade mentre un canale va, l'app riprova da sola 8 volte (5, 10, 20, 30, 30, 30, 60, 60 secondi) e riparte subito se il browser segnala il ritorno della rete.
 - Se il video si congela per ~12 secondi, la diretta riparte da sola.
 
@@ -34,11 +36,17 @@ Solo flussi gratuiti e pubblici delle emittenti; alcuni funzionano solo da conne
 | Verde | — | Lingua audio |
 | Giallo | Preferito | Preferito |
 | Blu | Riprendi l'ultimo canale | Torna al canale precedente |
+| Info | Stasera in TV | Guida del canale |
 | Indietro | — | Chiude i pulsanti, poi torna alla lista |
+
+Nella Guida e in Stasera in TV: su/giù per scorrere, OK per aprire il canale, Indietro per chiudere.
 
 **Nel TV Browser i tasti potrebbero non arrivare alla pagina**: le frecce muovono il puntatore. Tutto funziona anche col puntatore (clic su canali, stelle, filtri e pulsanti). Per usare il telecomando installa l'app come icona (sotto). Per vedere quali tasti arrivano davvero apri l'indirizzo con `?keys`: compare un riquadro con i codici dei tasti premuti.
 
 ## Installazione sul TV
+
+### Sullo smartphone
+Apri l'indirizzo e scegli "Aggiungi a schermata Home" (Android: menu di Chrome; iPhone: Condividi in Safari). L'app si apre a pieno schermo con la sua icona.
 
 ### Dal TV Browser (sempre funzionante)
 Apri l'indirizzo nel TV Browser e salvalo nei preferiti. Si naviga col puntatore.
