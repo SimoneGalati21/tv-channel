@@ -140,6 +140,7 @@
   <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></symbol>
   <symbol id="i-web" viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></symbol>
 </svg>
 
@@ -187,6 +188,7 @@
       <button class="ctl" data-a="audio"><svg><use href="#i-audio"/></svg><span>Audio</span></button>
       <button class="ctl" data-a="fit"><svg><use href="#i-fit"/></svg><span>Formato</span></button>
       <button class="ctl" data-a="sleep"><svg><use href="#i-moon"/></svg><span>Timer</span></button>
+      <button class="ctl" data-a="full"><svg><use href="#i-full"/></svg><span>Schermo intero</span></button>
     </div>
   </div>
   <div id="msg"></div>
@@ -613,6 +615,9 @@ function updateControls() {
   ab.disabled = !a; ab.querySelector("span").textContent = a ? "Audio: " + a.names[a.cur] : "Audio";
   b.querySelector('[data-a="fit"] span').textContent = "Formato: " + FITS[fitIdx][1];
   b.querySelector('[data-a="sleep"] span').textContent = sleepEnd ? "Timer: " + Math.max(1, Math.ceil((sleepEnd - Date.now()) / 60000)) + " min" : "Timer";
+  var fb = b.querySelector('[data-a="full"]');
+  fb.style.display = canFull() ? "" : "none";
+  fb.querySelector("span").textContent = fullEl() ? "Esci da schermo intero" : "Schermo intero";
   markControls();
 }
 function toast(t) {
@@ -629,6 +634,7 @@ function action(a) {
   else if (a === "audio") { var au = audioInfo(); if (au) { au.set((au.cur + 1) % au.names.length); toast("Audio: " + au.names[(au.cur + 1) % au.names.length]); } }
   else if (a === "fit") { setFit(fitIdx + 1); toast("Formato: " + FITS[fitIdx][1]); }
   else if (a === "sleep") cycleSleep();
+  else if (a === "full") toggleFull();
   else if (a === "web") { location.href = c[4]; return; }
   else if (a === "resume") { play(current); return; }
   else if (a === "retry") { retryN = 0; retryNow(); return; }
@@ -636,6 +642,20 @@ function action(a) {
 }
 var playerView = document.getElementById("player-view");
 playerView.addEventListener("mousemove", function () { if (document.getElementById("hud").className) showHud(""); });
+// ---------- schermo intero (PC e smartphone; il TV Browser è già a pieno schermo) ----------
+var root = document.documentElement;
+function fullEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function canFull() { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || video.webkitEnterFullscreen); }
+function toggleFull() {
+  if (fullEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  // tutta la pagina, così restano barra e pulsanti; l'iPhone permette solo il video (lettore di sistema)
+  var req = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (req) { var p = req.call(root); if (p && p.catch) p.catch(function () {}); }
+  else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+}
+document.addEventListener("fullscreenchange", updateControls);
+document.addEventListener("webkitfullscreenchange", updateControls);
+video.addEventListener("dblclick", toggleFull);
 playerView.addEventListener("click", function (e) {
   var b = e.target.closest ? e.target.closest("[data-a]") : null;
   if (b) action(b.getAttribute("data-a")); else showHud("");
@@ -684,12 +704,22 @@ setInterval(function () {
 var recover = 0;
 
 // ---------- guida TV (epg.json aggiornato ogni 3 ore da GitHub) ----------
-var EPG = {};
+// la copia locale non si aggiorna da sola nel fork: leggo anche quella dell'originale e tengo la più recente
+var EPG = {}, epgUpdated = 0;
+var EPG_URLS = ["epg.json", "https://mirkomario.github.io/tv-channel/epg.json"];
 function loadEpg() {
-  var x = new XMLHttpRequest();
-  x.open("GET", "epg.json?t=" + Math.floor(Date.now() / 600000));
-  x.onload = function () { try { EPG = JSON.parse(x.responseText).ch || {}; if (mode === "grid") render(); } catch (e) {} };
-  x.send();
+  EPG_URLS.forEach(function (u) {
+    var x = new XMLHttpRequest();
+    x.open("GET", u + "?t=" + Math.floor(Date.now() / 600000));
+    x.onload = function () {
+      try {
+        var d = JSON.parse(x.responseText);
+        if (!d.ch || (d.updated || 0) <= epgUpdated) return;
+        EPG = d.ch; epgUpdated = d.updated || 1; if (mode === "grid") render();
+      } catch (e) {}
+    };
+    x.send();
+  });
 }
 function hm(t) { var d = new Date(t * 1000), h = d.getHours(), m = d.getMinutes(); return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
 function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }

@@ -18,7 +18,7 @@ Solo flussi gratuiti e pubblici delle emittenti; alcuni funzionano solo da conne
 
 **Durante la visione**
 - Barra in basso con logo, titolo, avanzamento, programma successivo, ora e risoluzione.
-- Pulsanti: Canali, Precedente, Successivo, Ultimo canale, Preferito, Audio (lingua, se il canale ha più tracce), Formato (Adatta / Riempi / Estendi), Timer (ferma la riproduzione dopo 30–120 minuti).
+- Pulsanti: Canali, Precedente, Successivo, Ultimo canale, Preferito, Audio (lingua, se il canale ha più tracce), Formato (Adatta / Riempi / Estendi), Timer (ferma la riproduzione dopo 30–120 minuti), Schermo intero (PC e smartphone; anche doppio clic sul video).
 - **Riconnessione automatica**: se la rete cade mentre un canale va, l'app riprova da sola 8 volte (5, 10, 20, 30, 30, 30, 60, 60 secondi) e riparte subito se il browser segnala il ritorno della rete.
 - Se il video si congela per ~12 secondi, la diretta riparte da sola.
 
@@ -73,7 +73,7 @@ Gli aggiornamenti dell'app arrivano da soli: l'indirizzo non cambia.
 - **Rai**: il relinker Rai concede il CORS solo a `www.raiplay.it`, quindi hls.js fallisce e il canale parte col lettore della TV. Sul TV funziona; nel browser del PC no. Per il PC c'è un Cloudflare Worker in `proxy/` (non pubblicato): `cd proxy && npx wrangler deploy`, poi l'URL va in `RAI_PROXY` in `index.html`. Rai blocca le connessioni dall'estero: se il Worker risponde 403 il nodo Cloudflare non è in Italia. Test: `node proxy/worker.test.mjs` (serve un IP italiano).
 - **TV8**: il flusso ha un token Sky che scade, quindi l'indirizzo viene letto all'avvio da [tvita.m3u](https://maginetweb-arch.github.io/tileoplayer/tvita.m3u). È in 854×480: è il massimo di quel flusso. Se la lista non è raggiungibile, TV8 rimanda al sito ufficiale.
 - **Loghi**: dal repo [maginetweb-arch/TVITALIA](https://github.com/maginetweb-arch/TVITALIA); se un logo manca si vede il nome.
-- **Guida TV**: `epg.json` è generato da `epg/build.mjs` con una GitHub Action ogni 3 ore. Nei fork le Action programmate sono disattivate: per attivarle vai nella scheda Actions del repo. Altrimenti si può allineare `epg.json` all'originale con `git pull upstream main`.
+- **Guida TV**: `epg.json` è generato da `epg/build.mjs` con una GitHub Action (i siti delle emittenti non si possono leggere dal browser per il CORS). Nei fork le Action programmate sono disattivate, quindi l'app legge anche l'`epg.json` dell'originale (`mirkomario.github.io`) e usa il più recente dei due: la guida resta aggiornata senza fare nulla. Se l'originale sparisse, si attiva l'Action nella scheda Actions del repo.
 - **Grafica**: palette "Video Streaming/OTT" della skill [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), font Inter, icone SVG.
 - **Compatibilità**: VIDAA U9 usa Chrome 111, i modelli più vecchi Chrome 77; il codice è ES5 (`var`, niente `?.`).
 - **Test dei canali**: apri l'indirizzo con `?test` per controllare quali flussi rispondono.
