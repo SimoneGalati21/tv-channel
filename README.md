@@ -11,7 +11,7 @@ Solo flussi gratuiti e pubblici delle emittenti; alcuni funzionano solo da conne
 
 **Lista canali**
 - 45 canali principali con logo, numero, programma in onda e barra di avanzamento (guida TV in `epg.json`).
-- Altri 18 nazionali in chiaro (Cielo, Sky TG24, Motor Trend, 7 Gold, Camera, Senato, Telepace, radio con video…) e circa 125 canali locali e tematici gratuiti, da `extra.json` (vedi sotto). La guida TV c'è solo per i 45 principali.
+- Altri 18 nazionali in chiaro (Cielo, Sky TG24, Motor Trend, 7 Gold, Camera, Senato, Telepace, radio con video…) e circa 125 canali locali e tematici gratuiti, da `extra.json` (vedi sotto). La guida TV c'è per i 45 principali e per 8 dei nuovi (Cielo, Sky TG24, Motor Trend, Radiofreccia, Radio Norba TV, ACI Sport TV, Class CNBC, Horse TV), da `epg-extra.json`: per gli altri non esiste una guida pubblica.
 - In alto, il riquadro del canale selezionato: programma in onda, orari, programma successivo.
 - Filtri: Tutti, Preferiti, Rai, Mediaset, Discovery, Altri, Locali. "Tutti" non include i Locali, che sono oltre cento. Il filtro scelto resta salvato.
 - **Riprendi**: riapre l'ultimo canale visto, anche dopo aver chiuso l'app.
@@ -99,5 +99,7 @@ I numeri già assegnati restano uguali (i preferiti sono salvati per numero). Lo
 - i canali a pagamento in Italia (Eurosport, Sky Cinema, Comedy Central, Nickelodeon…), anche se una lista pubblica ne ha l'indirizzo;
 - le ritrasmissioni di terzi dei canali principali (CDN `cdn-redge.media` e simili);
 - **Pluto TV**: concede il CORS solo al proprio sito e le liste lo raggiungono tramite un redirect di terzi (`jmp2.uk`). Per Pluto si usa la sua app ufficiale.
+
+La guida dei canali aggiuntivi è in `epg-extra.json`, generato da `tools/epg_extra.py` partendo dalla guida XMLTV pubblica di [epgshare01](https://epgshare01.online) (canali abbinati per nome); l'app unisce `epg.json` ed `epg-extra.json` canale per canale. Copre circa due giorni: va rigenerato con `python3 tools/epg_extra.py` e pubblicato, oppure aggiornato da una GitHub Action.
 
 Numerazione: i nazionali con numero del digitale terrestre noto lo mantengono (Cielo 26, Sky TG24 50, Motor Trend 59), gli altri nazionali partono da 101, i locali da 500. Non c'è un filtro per regione: iptv-org non indica la regione per quasi nessun canale.

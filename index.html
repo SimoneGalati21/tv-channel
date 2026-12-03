@@ -894,8 +894,10 @@ var recover = 0;
 
 // ---------- guida TV (epg.json aggiornato ogni 3 ore da GitHub) ----------
 // la copia locale non si aggiorna da sola nel fork: leggo anche quella dell'originale e tengo la più recente
-var EPG = {}, epgUpdated = 0;
-var EPG_URLS = ["epg.json", "https://mirkomario.github.io/tv-channel/epg.json"];
+// unione canale per canale: per ognuno vince la fonte aggiornata più di recente
+// (epg-extra.json ha i canali aggiuntivi, generato da tools/epg_extra.py con una GitHub Action)
+var EPG = {}, EPG_AT = {};
+var EPG_URLS = ["epg.json", "https://mirkomario.github.io/tv-channel/epg.json", "epg-extra.json"];
 function loadEpg() {
   EPG_URLS.forEach(function (u) {
     var x = new XMLHttpRequest();
@@ -903,8 +905,8 @@ function loadEpg() {
     x.onload = function () {
       try {
         var d = JSON.parse(x.responseText);
-        if (!d.ch || (d.updated || 0) <= epgUpdated) return;
-        EPG = d.ch; epgUpdated = d.updated || 1; if (mode === "grid") render();
+        for (var k in d.ch) if ((d.updated || 1) > (EPG_AT[k] || 0)) { EPG[k] = d.ch[k]; EPG_AT[k] = d.updated || 1; }
+        if (mode === "grid") render();
       } catch (e) {}
     };
     x.send();
