@@ -1,0 +1,29 @@
+name: Guida TV canali aggiuntivi
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"   # ogni 6 ore
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: epg-extra
+  cancel-in-progress: false
+
+jobs:
+  epg-extra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica la guida da epgshare01
+        run: python3 tools/epg_extra.py
+      - name: Salva epg-extra.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add epg-extra.json
+          git diff --cached --quiet || git commit -m "Aggiorna guida TV canali aggiuntivi"
+          git pull --rebase origin main && git push
