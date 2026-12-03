@@ -89,6 +89,7 @@
     box-shadow: 0 0 0 .24vw var(--ring), 0 1.2vw 2.6vw rgba(0,0,0,.7); }
   .g-rai .accent { background: var(--rai); } .g-mediaset .accent { background: var(--mediaset); }
   .g-wbd .accent { background: var(--wbd); } .g-altri .accent { background: var(--altri); }
+  .g-locali .accent { background: #64748b; }
   .empty { color: var(--muted); font-size: 1.3vw; padding: 3vw 0; }
 
   /* ---------- player ---------- */
@@ -321,6 +322,8 @@ var RAI = (RAI_PROXY || "https://mediapolis.rai.it/relinker/relinkerServlet.htm"
 var MS = "https://live03-col.msf.cdn.mediaset.net/live/";
 var AM = "https://amg16146-wbdi-";
 function msf(code) { return MS + "ch-" + code + "/" + code + "-clr.isml/manifest.mpd"; }
+// DASH prima (come sempre sul TV), poi l'HLS ufficiale di live02-seg: serve all'iPhone se dash.js non parte
+function msfs(code) { return [msf(code), "https://live02-seg.msf.cdn.mediaset.net/live/ch-" + code + "/" + code + "-clr.isml/index.m3u8"]; }
 function wbd(n, port, slug) { return AM + "amg16146c" + n + "-samsung-it-" + port + ".playouts.now.amagi.tv/playlist/amg16146-warnerbrosdiscoveryitalia-" + slug + "-samsungit/playlist.m3u8"; }
 
 // [numero, nome, gruppo, fonti (provate in ordine), pagina ufficiale di riserva]
@@ -331,41 +334,41 @@ var CHANNELS = [
   [1, "Rai 1", "rai", [RAI + "2606803"], rp("rai1")],
   [2, "Rai 2", "rai", [RAI + "308718"], rp("rai2")],
   [3, "Rai 3", "rai", [RAI + "308709"], rp("rai3")],
-  [4, "Rete 4", "mediaset", [msf("r4")]],
-  [5, "Canale 5", "mediaset", [msf("c5")]],
-  [6, "Italia 1", "mediaset", [msf("i1")]],
+  [4, "Rete 4", "mediaset", msfs("r4")],
+  [5, "Canale 5", "mediaset", msfs("c5")],
+  [6, "Italia 1", "mediaset", msfs("i1")],
   [7, "La7", "altri", ["https://d1chghleocc9sm.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-evfku205gqrtf/Live.m3u8"], "https://www.la7.it/dirette-tv"],
   [8, "TV8", "altri", [], "https://tv8.it/streaming.html"],
   [9, "Nove", "wbd", [wb("NOVE"), wbd(1, 1831, "nove")]],
-  [20, "20 Mediaset", "mediaset", [msf("lb")]],
+  [20, "20 Mediaset", "mediaset", msfs("lb")],
   [21, "Rai 4", "rai", [RAI + "746966"], rp("rai4")],
-  [22, "Iris", "mediaset", [msf("ki")]],
+  [22, "Iris", "mediaset", msfs("ki")],
   [23, "Rai 5", "rai", [RAI + "395276"], rp("rai5")],
   [24, "Rai Movie", "rai", [RAI + "747002"], rp("raimovie")],
   [25, "Rai Premium", "rai", [RAI + "746992"], rp("raipremium")],
-  [27, "Twentyseven", "mediaset", [msf("ts")]],
+  [27, "Twentyseven", "mediaset", msfs("ts")],
   [28, "TV2000", "altri", ["https://hls-live-tv2000.akamaized.net/hls/live/2028510/tv2000/master.m3u8"]],
   [29, "La7 Cinema", "altri", ["https://d15umi5iaezxgx.cloudfront.net/HBBTV/LA7D/DASH/Live.mpd"], "https://www.la7.it/dirette-tv"],
-  [30, "La5", "mediaset", [msf("ka")]],
+  [30, "La5", "mediaset", msfs("ka")],
   [31, "Real Time", "wbd", [wb("REALTIME"), wbd(2, 1835, "realtime")]],
   [33, "Food Network", "wbd", [wb("FOODNETWORK"), wbd(3, 1836, "foodnetwork")]],
-  [34, "Cine34", "mediaset", [msf("b6")]],
-  [35, "Focus", "mediaset", [msf("fu")]],
+  [34, "Cine34", "mediaset", msfs("b6")],
+  [35, "Focus", "mediaset", msfs("fu")],
   [36, "RTL 102.5", "altri", ["https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S97044836/tbbP8T1ZRPBL/playlist_video.m3u8"]],
   [37, "Warner TV", "wbd", [wb("WARNERTV"), wbd(4, 1837, "warnertv")]],
   [38, "Giallo", "wbd", [wb("GIALLO"), wbd(5, 1838, "giallo")]],
-  [39, "Top Crime", "mediaset", [msf("lt")]],
-  [40, "Boing", "mediaset", [msf("kb")]],
+  [39, "Top Crime", "mediaset", msfs("lt")],
+  [40, "Boing", "mediaset", msfs("kb")],
   [42, "Rai Gulp", "rai", [RAI + "746953"], rp("raigulp")],
   [43, "Rai Yoyo", "rai", [RAI + "746899"], rp("raiyoyo")],
-  [46, "Cartoonito", "mediaset", [msf("la")]],
+  [46, "Cartoonito", "mediaset", msfs("la")],
   [47, "Super!", "altri", ["https://vimnitaly.akamaized.net/hls/live/2094034/super/master.m3u8"]],
   [48, "Rai News 24", "rai", ["https://rainews1-live.akamaized.net/hls/live/598326/rainews1/rainews1/playlist.m3u8", RAI + "1"], rp("rainews24")],
-  [49, "Italia 2", "mediaset", [msf("i2")]],
-  [51, "TGCom 24", "mediaset", [msf("kf")]],
+  [49, "Italia 2", "mediaset", msfs("i2")],
+  [51, "TGCom 24", "mediaset", msfs("kf")],
   [52, "DMAX", "wbd", [wb("DMAX"), wbd(8, 1841, "dmax")]],
   [54, "Rai Storia", "rai", [RAI + "746990"], rp("raistoria")],
-  [55, "Mediaset Extra", "mediaset", [msf("kq")]],
+  [55, "Mediaset Extra", "mediaset", msfs("kq")],
   [56, "HGTV", "wbd", [wb("HGTV"), wbd(9, 1842, "hgtv")]],
   [57, "Rai Scuola", "rai", [RAI + "747011"], rp("raiscuola")],
   [58, "Rai Sport", "rai", [RAI + "358025"], rp("raisport")],
@@ -385,25 +388,50 @@ var LOGOS = { 1: "rai1", 2: "rai2", 3: "rai3", 4: "rete4", 5: "canale5", 6: "ita
   49: "italia2", 51: "tgcom24", 52: "dmax", 54: "raistoria", 55: "mediasetextra", 56: "homegardentv", 57: "raiscuola",
   58: "raisport", 60: "sportitalia", 64: "supertennis", 69: "deejaytv", 70: "radioitaliatv" };
 function logoHtml(c) {
-  var txt = "<span class=txt>" + c[1] + "</span>"; // senza virgolette: finisce anche dentro onerror="…"
-  if (!LOGOS[c[0]]) return txt;
-  return '<img alt="' + c[1] + '" src="' + LOGO_BASE + LOGOS[c[0]] + ".png\" onerror=\"this.outerHTML='" + txt + "'\">";
+  var name = esc(c[1]).replace(/"/g, "&quot;");
+  var src = c[5] || (LOGOS[c[0]] ? LOGO_BASE + LOGOS[c[0]] + ".png" : ""); // c[5]: logo dei canali di extra.json
+  if (!src) return '<span class="txt">' + name + "</span>";
+  return '<img alt="' + name + '" src="' + src.replace(/"/g, "%22") + '" referrerpolicy="no-referrer" onerror="logoFail(this)">'; // imgur rifiuta alcuni Referer
+}
+// logo che non si carica: al suo posto il nome del canale (alt)
+function logoFail(img) {
+  var s = document.createElement("span"); s.className = "txt"; s.textContent = img.alt;
+  if (img.parentNode) img.parentNode.replaceChild(s, img);
 }
 
-// Indirizzi che cambiano (TV8 ha un token Sky che scade, La7 ha già cambiato dominio): li leggo da tvita.m3u,
-// che i manutentori tengono aggiornata, e li provo per primi; quelli scritti sopra restano di riserva
-var TVITA = { 7: "La7.it", 8: "Tv8.it", 29: "LA7 Cinema.it" };
+// Canali aggiuntivi (nazionali mancanti, Pluto TV, locali): extra.json, generato da tools/extra.py
+function loadExtra(done) {
+  var x = new XMLHttpRequest();
+  x.open("GET", "extra.json?t=" + Math.floor(Date.now() / 3600000));
+  x.onload = function () {
+    try {
+      JSON.parse(x.responseText).channels.forEach(function (c) { if (!byNum(c[0])) CHANNELS.push(c); });
+      CHANNELS.sort(function (a, b) { return a[0] - b[0]; });
+      LIST = order();
+      if (mode === "grid" && location.search.indexOf("test") === -1) render();
+    } catch (e) {}
+    done();
+  };
+  x.onerror = done;
+  x.send();
+}
+
+// Indirizzi che cambiano (i token Sky scadono, La7 ha già cambiato dominio): li leggo da tvita.m3u,
+// che i manutentori tengono aggiornata, e li provo per primi; quelli scritti nel codice restano di riserva
+var TVITA = { 7: "La7.it", 8: "Tv8.it", 26: "CieloTv.it", 29: "LA7 Cinema.it", 50: "SkyTG24.it" };
 function tvitaUrl(text, id) {
   // riga #EXTINF, eventuali righe # (con #KODIPROP il flusso ha DRM: scartato), poi l'indirizzo
   var m = text.match(new RegExp('tvg-id="' + id.replace(/\./g, "\\.") + '"[^\\n]*\\r?\\n((?:#[^\\n]*\\r?\\n)*)(https?:\\/\\/\\S+)'));
   return m && m[1].indexOf("KODIPROP") === -1 ? m[2] : null;
 }
-fetch("https://maginetweb-arch.github.io/tileoplayer/tvita.m3u").then(function (r) { return r.text(); }).then(function (t) {
-  for (var i = 0; i < CHANNELS.length; i++) {
-    var id = TVITA[CHANNELS[i][0]], u = id && tvitaUrl(t, id);
-    if (u && CHANNELS[i][3].indexOf(u) === -1) CHANNELS[i][3].unshift(u);
-  }
-}).catch(function () {});
+function loadTvita() {
+  fetch("https://maginetweb-arch.github.io/tileoplayer/tvita.m3u").then(function (r) { return r.text(); }).then(function (t) {
+    for (var i = 0; i < CHANNELS.length; i++) {
+      var id = TVITA[CHANNELS[i][0]], u = id && tvitaUrl(t, id);
+      if (u && CHANNELS[i][3].indexOf(u) === -1) CHANNELS[i][3].unshift(u);
+    }
+  }).catch(function () {});
+}
 
 // ---------- stato e impostazioni salvate ----------
 function load(k, d) { try { var v = localStorage.getItem("tvlibera-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
@@ -413,10 +441,18 @@ var favs = load("favs", []), filter = load("filter", "all"), lastNum = load("las
 var hls = null, dash = null, numBuf = "", numTimer = null, okHold = null;
 var gridEl = document.getElementById("grid"), barEl = document.getElementById("bar"), video = document.getElementById("video");
 
-var FILTERS = [["all", "Tutti"], ["fav", "Preferiti"], ["rai", "Rai"], ["mediaset", "Mediaset"], ["wbd", "Discovery"], ["altri", "Altri"]];
+var FILTERS = [["all", "Tutti"], ["fav", "Preferiti"], ["rai", "Rai"], ["mediaset", "Mediaset"], ["wbd", "Discovery"], ["altri", "Altri"],
+  ["locali", "Locali"]];
+var APART = { locali: 1 }; // gruppo lungo (oltre 100 canali): non finisce in "Tutti"
+if (!FILTERS.some(function (f) { return f[0] === filter; })) filter = "all"; // filtro salvato che non esiste più
 function isFav(n) { return favs.indexOf(n) !== -1; }
 function byNum(n) { for (var i = 0; i < CHANNELS.length; i++) if (CHANNELS[i][0] === n) return CHANNELS[i]; return null; }
-function matches(c, f) { return f === "all" || (f === "fav" ? isFav(c[0]) : c[2] === f); }
+function matches(c, f) { return f === "all" ? !APART[c[2]] : f === "fav" ? isFav(c[0]) : c[2] === f; }
+// porta il filtro su un gruppo che contiene il canale n (per i numeri digitati e "Riprendi")
+function reveal(n) {
+  var c = byNum(n); if (!c || matches(c, filter)) return;
+  filter = matches(c, "all") ? "all" : c[2]; save("filter", filter); LIST = order();
+}
 function order() {
   // preferiti in testa, poi gli altri per numero
   var f = [], o = [];
@@ -481,7 +517,7 @@ function scrollToFocus() {
   if (r.top < 20) window.scrollBy(0, r.top - 20);
   else if (r.bottom > window.innerHeight - 20) window.scrollBy(0, r.bottom - window.innerHeight + 20);
 }
-var GLOW = { rai: "#2f6fde", mediaset: "#e0453a", wbd: "#2bb5a0", altri: "#8b6ad8" };
+var GLOW = { rai: "#2f6fde", mediaset: "#e0453a", wbd: "#2bb5a0", altri: "#8b6ad8", locali: "#64748b" };
 function renderHero() {
   var c = LIST[focusIdx], hero = document.getElementById("hero");
   if (!c) { hero.style.display = "none"; return; }
@@ -501,7 +537,7 @@ function renderHero() {
   }
 }
 function setFilter(f) {
-  filter = f; save("filter", f); LIST = order(); focusIdx = 0; render();
+  filter = f; save("filter", f); LIST = order(); focusIdx = 0; render(); checkChannels();
 }
 gridEl.addEventListener("click", function (e) {
   var t = e.target; while (t && t !== gridEl && !t.getAttribute("data-i")) t = t.parentNode;
@@ -531,7 +567,7 @@ function stopPlayback() {
 function playNum(n) {
   for (var i = 0; i < LIST.length; i++) if (LIST[i][0] === n) return play(i);
   if (!byNum(n)) return;
-  filter = "all"; save("filter", filter); LIST = order(); renderBar();
+  reveal(n); renderBar();
   for (i = 0; i < LIST.length; i++) if (LIST[i][0] === n) return play(i);
 }
 function play(i) {
@@ -991,8 +1027,12 @@ function probeChannel(c, cb) {
     }).catch(function () { finish("?"); });
   })(0);
 }
+var CHECKED = {}; // numero -> ora dell'ultimo controllo
 function checkChannels() {
-  var queue = CHANNELS.filter(function (c) { return c[3].length; }), running = 0, changed = false;
+  // solo i canali del filtro visibile e non controllati negli ultimi 25 minuti: con Pluto e i locali sono 250
+  var queue = LIST.filter(function (c) { return c[3].length && !(Date.now() - (CHECKED[c[0]] || 0) < 25 * 60000); });
+  var running = 0, changed = false;
+  queue.forEach(function (c) { CHECKED[c[0]] = Date.now(); });
   function pump() {
     if (!queue.length && !running) { if (changed && mode === "grid") render(); return; }
     while (running < 4 && queue.length) {
@@ -1009,7 +1049,11 @@ function checkChannels() {
   pump();
 }
 video.addEventListener("playing", function () { if (LIST[current] && DEAD[LIST[current][0]]) { delete DEAD[LIST[current][0]]; } });
-if (location.search.indexOf("test") === -1) { setTimeout(checkChannels, 4000); setInterval(checkChannels, 30 * 60000); }
+// dopo extra.json e tvita.m3u, che aggiungono canali e indirizzi
+loadExtra(function () {
+  loadTvita();
+  if (location.search.indexOf("test") === -1) { setTimeout(checkChannels, 4000); setInterval(checkChannels, 30 * 60000); }
+});
 
 // ---------- finestra (picture-in-picture) per PC e smartphone ----------
 var pipBroken = false;
@@ -1035,7 +1079,7 @@ function typeNum(d) {
     if (!byNum(n)) return;
     if (mode === "player") return playNum(n);
     for (var i = 0; i < LIST.length; i++) if (LIST[i][0] === n) return setFocus(i);
-    filter = "all"; save("filter", filter); LIST = order(); render();
+    reveal(n); render();
     for (i = 0; i < LIST.length; i++) if (LIST[i][0] === n) return setFocus(i);
   }, 1400);
 }

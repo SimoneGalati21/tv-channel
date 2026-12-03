@@ -10,9 +10,10 @@ Solo flussi gratuiti e pubblici delle emittenti; alcuni funzionano solo da conne
 ## Cosa fa
 
 **Lista canali**
-- 45 canali con logo, numero, programma in onda e barra di avanzamento (guida TV in `epg.json`).
+- 45 canali principali con logo, numero, programma in onda e barra di avanzamento (guida TV in `epg.json`).
+- Altri 18 nazionali in chiaro (Cielo, Sky TG24, Motor Trend, 7 Gold, Camera, Senato, Telepace, radio con video…) e circa 125 canali locali e tematici gratuiti, da `extra.json` (vedi sotto). La guida TV c'è solo per i 45 principali.
 - In alto, il riquadro del canale selezionato: programma in onda, orari, programma successivo.
-- Filtri: Tutti, Preferiti, Rai, Mediaset, Discovery, Altri. Il filtro scelto resta salvato.
+- Filtri: Tutti, Preferiti, Rai, Mediaset, Discovery, Altri, Locali. "Tutti" non include i Locali, che sono oltre cento. Il filtro scelto resta salvato.
 - **Riprendi**: riapre l'ultimo canale visto, anche dopo aver chiuso l'app.
 - Preferiti in testa alla lista.
 - **Stasera in TV**: la prima serata di tutti i canali; OK o clic su una riga apre il canale.
@@ -85,4 +86,18 @@ Gli aggiornamenti dell'app arrivano da soli: l'indirizzo non cambia.
 - **Grafica**: palette "Video Streaming/OTT" della skill [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), font Inter, icone SVG.
 - **Smartphone e tablet**: sotto i 900 px di larghezza la griglia passa a 2 colonne (3 sui tablet), testi e pulsanti hanno misure fisse da toccare, filtri e pulsanti del player scorrono in orizzontale e il riquadro "in onda" è nascosto. Il tasto Indietro del telefono torna alla lista. Il TV (1920 px) non è toccato da queste regole.
 - **Compatibilità**: VIDAA U9 usa Chrome 111, i modelli più vecchi Chrome 77; il codice è ES5 (`var`, niente `?.`).
-- **Test dei canali**: apri l'indirizzo con `?test` per controllare quali flussi rispondono.
+- **Test dei canali**: apri l'indirizzo con `?test` per controllare quali flussi rispondono (solo i 45 principali).
+- **Mediaset su iPhone**: ogni canale Mediaset ha due fonti, il DASH (come sul TV) e poi l'HLS ufficiale di `live02-seg.msf.cdn.mediaset.net`, che Safari riproduce da solo. L'HLS di `live03-col` invece risponde 451.
+
+## Canali aggiuntivi (`extra.json`)
+
+`tools/extra.py` legge [tvita.m3u](https://maginetweb-arch.github.io/tileoplayer/tvita.m3u) e la [lista Italia di iptv-org](https://github.com/iptv-org/iptv) e tiene solo i flussi che una pagina web può riprodurre: risposta 200, playlist valida, CORS aperto anche su un segmento video, `https`, nessun DRM. Va rilanciato ogni tanto, da un IP italiano:
+
+    python3 tools/extra.py
+
+I numeri già assegnati restano uguali (i preferiti sono salvati per numero). Lo script esclude:
+- i canali a pagamento in Italia (Eurosport, Sky Cinema, Comedy Central, Nickelodeon…), anche se una lista pubblica ne ha l'indirizzo;
+- le ritrasmissioni di terzi dei canali principali (CDN `cdn-redge.media` e simili);
+- **Pluto TV**: concede il CORS solo al proprio sito e le liste lo raggiungono tramite un redirect di terzi (`jmp2.uk`). Per Pluto si usa la sua app ufficiale.
+
+Numerazione: i nazionali con numero del digitale terrestre noto lo mantengono (Cielo 26, Sky TG24 50, Motor Trend 59), gli altri nazionali partono da 101, i locali da 500. Non c'è un filtro per regione: iptv-org non indica la regione per quasi nessun canale.
