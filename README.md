@@ -75,5 +75,6 @@ Gli aggiornamenti dell'app arrivano da soli: l'indirizzo non cambia.
 - **Loghi**: dal repo [maginetweb-arch/TVITALIA](https://github.com/maginetweb-arch/TVITALIA); se un logo manca si vede il nome.
 - **Guida TV**: `epg.json` è generato da `epg/build.mjs` con una GitHub Action (i siti delle emittenti non si possono leggere dal browser per il CORS). Nei fork le Action programmate sono disattivate, quindi l'app legge anche l'`epg.json` dell'originale (`mirkomario.github.io`) e usa il più recente dei due: la guida resta aggiornata senza fare nulla. Se l'originale sparisse, si attiva l'Action nella scheda Actions del repo.
 - **Grafica**: palette "Video Streaming/OTT" della skill [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), font Inter, icone SVG.
+- **Smartphone e tablet**: sotto i 900 px di larghezza la griglia passa a 2 colonne (3 sui tablet), testi e pulsanti hanno misure fisse da toccare, filtri e pulsanti del player scorrono in orizzontale e il riquadro "in onda" è nascosto. Il tasto Indietro del telefono torna alla lista. Il TV (1920 px) non è toccato da queste regole.
 - **Compatibilità**: VIDAA U9 usa Chrome 111, i modelli più vecchi Chrome 77; il codice è ES5 (`var`, niente `?.`).
 - **Test dei canali**: apri l'indirizzo con `?test` per controllare quali flussi rispondono.

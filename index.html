@@ -125,6 +125,59 @@
   #toast { left: 50%; transform: translateX(-50%); font-size: 1.3vw; font-weight: 600; padding: .9vw 1.8vw; }
   #grid-view .numbuf { position: fixed; z-index: 9; }
 
+  /* ---------- smartphone e tablet (il TV è 1920 px: queste regole non lo toccano) ---------- */
+  @media (max-width: 900px) {
+    #grid-view { padding: 0 16px 24px; }
+    header { padding: 16px 0 12px; }
+    .brand { font-size: 22px; gap: 8px; }
+    .brand i { width: 12px; height: 12px; }
+    .hint { display: none; } /* parla di telecomando e puntatore */
+    #clock { font-size: 22px; }
+    #date { font-size: 12px; }
+    #hero { display: none !important; } /* segue il canale selezionato: senza telecomando resta fermo sul primo */
+    #bar { flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0 -16px 16px; padding: 4px 16px; scrollbar-width: none; }
+    #bar::-webkit-scrollbar { display: none; }
+    .chip { font-size: 14px; padding: 10px 16px; border-radius: 22px; white-space: nowrap; flex-shrink: 0; }
+    .spacer { display: none; }
+    .btn { font-size: 14px; padding: 10px 16px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; gap: 6px; }
+    #grid { gap: 10px; padding: 0; }
+    .tile { width: calc((100% - 10px) / 2); height: auto; min-height: 128px; border-radius: 12px; }
+    .tile .accent { width: 3px; }
+    .tile .num { font-size: 12px; top: 8px; left: 12px; }
+    .tile .fav { font-size: 20px; top: 0; right: 0; padding: 10px; } /* area di tocco ~44 px */
+    .tile .logo { padding: 28px 16px 6px; }
+    .tile .logo img { max-height: 40px; }
+    .tile .logo .txt { font-size: 18px; }
+    .tile .info { padding: 0 12px 12px 14px; }
+    .tile .name { font-size: 14px; }
+    .tile .now { font-size: 12px; min-height: 16px; margin-top: 2px; }
+    .tile .prog { height: 3px; margin-top: 6px; }
+    .tile.focus { transform: none; box-shadow: none; background: var(--tile); } /* il tocco non deve lasciare l'evidenziazione */
+    .empty { font-size: 15px; padding: 24px 0; }
+
+    #hud { padding: 64px 16px 16px; }
+    .o-row { gap: 12px; }
+    .o-logo { width: 56px; height: 40px; padding: 6px; border-radius: 8px; }
+    .o-logo .txt { font-size: 11px; }
+    .o-top { font-size: 14px; gap: 8px; }
+    .live { font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+    .o-state { font-size: 12px; }
+    .o-title { font-size: 18px; margin: 2px 0 6px; }
+    .o-prog { font-size: 12px; gap: 8px; max-width: none; }
+    .o-next { font-size: 12px; margin-top: 6px; }
+    .o-side { display: none; }
+    #controls { flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 14px -16px 0; padding: 0 16px; scrollbar-width: none; }
+    #controls::-webkit-scrollbar { display: none; }
+    .ctl { font-size: 13px; padding: 12px 14px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; gap: 6px; }
+    .ctl svg { font-size: 16px; }
+    #msg { font-size: 15px; padding: 18px 20px; border-radius: 12px; max-width: none; width: calc(100% - 32px); }
+    #msg .btn { margin-top: 12px; }
+    #msg .diag { font-size: 11px; margin-top: 12px; }
+    .numbuf { font-size: 36px; padding: 6px 16px; border-radius: 10px; top: 16px; right: 16px; }
+    #toast { font-size: 14px; padding: 10px 16px; border-radius: 10px; top: 16px; white-space: nowrap; }
+  }
+  @media (min-width: 600px) and (max-width: 900px) { .tile { width: calc((100% - 20px) / 3); } }
+
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .tile.focus { transform: none; } }
 </style>
 </head>
@@ -334,8 +387,16 @@ function render() {
   }
   gridEl.innerHTML = html || '<div class="empty">Nessun canale qui. Nei Preferiti aggiungi canali con il tasto giallo o la stella.</div>';
   renderHero();
+  countCols();
   scrollToFocus();
 }
+// colonne effettive (6 sul TV, 2-3 sul telefono): servono alle frecce su/giù
+function countCols() {
+  var t = gridEl.children, n = 0;
+  while (n < t.length && t[n].offsetTop === t[0].offsetTop) n++;
+  COLS = n || 6;
+}
+window.addEventListener("resize", countCols);
 function setFocus(i, fromPointer) {
   if (i < 0 || i >= LIST.length) return;
   var old = gridEl.children[focusIdx]; if (old) old.className = old.className.replace(" focus", "");
@@ -409,7 +470,11 @@ function play(i) {
   var c = LIST[i];
   if (lastNum !== c[0]) prevNum = lastNum; // lastNum = ultimo canale guardato prima di questo
   current = i; focusIdx = i; lastNum = c[0]; save("last", lastNum);
-  if (mode !== "player") gridScroll = window.pageYOffset || 0;
+  if (mode !== "player") {
+    gridScroll = window.pageYOffset || 0;
+    // una voce nella cronologia: il tasto Indietro del telefono torna alla lista invece di uscire
+    try { history.pushState({ player: 1 }, ""); } catch (e) {}
+  }
   mode = "player";
   document.getElementById("grid-view").style.display = "none";
   document.getElementById("player-view").style.display = "block";
@@ -545,7 +610,11 @@ window.addEventListener("online", function () { if (retryTimer) retryNow(); });
 
 function showMsg(t) { var m = document.getElementById("msg"); m.innerHTML = t; m.style.display = "block"; }
 function hideMsg() { document.getElementById("msg").style.display = "none"; }
-function backToGrid() {
+window.addEventListener("popstate", function () { if (mode === "player") backToGrid(true); });
+function backToGrid(fromHistory) {
+  if (mode !== "player") return;
+  // tornati con pulsante o telecomando: tolgo la voce aggiunta da play()
+  if (!fromHistory && history.state && history.state.player) try { history.back(); } catch (e) {}
   stopPlayback(); cancelRetry(); mode = "grid"; zone = "grid"; hudFocus = -1;
   document.getElementById("player-view").style.display = "none";
   document.getElementById("grid-view").style.display = "block";
