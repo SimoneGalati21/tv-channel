@@ -1,21 +1,79 @@
 # TV Libera
 
-App per vedere i canali italiani in chiaro dal browser della TV (Hisense VIDAA e simili).
+App web per vedere i canali italiani in chiaro sulle TV Hisense VIDAA (e su qualsiasi browser).
 
-Apri sul browser della TV: https://mirkomario.github.io/tv-channel/
+- **Indirizzo:** https://simonegalati21.github.io/tv-channel/
+- Fork di [mirkomario/tv-channel](https://github.com/mirkomario/tv-channel). Il repo originale non ha una licenza: questo fork resta su GitHub e non va ripubblicato altrove senza chiedere all'autore.
 
-Telecomando: frecce + OK per scegliere, su/giù o CH+/CH- per cambiare canale, numeri per andare al canale, OK tenuto premuto o tasto giallo per i preferiti, Indietro per tornare alla lista.
+Solo flussi gratuiti e pubblici delle emittenti; alcuni funzionano solo da connessioni italiane.
 
-Durante la visione OK apre i pulsanti: ultimo canale (tasto blu), preferito (giallo), lingua audio (verde), formato immagine (rosso) e timer che ferma la riproduzione. Nella lista: filtri per gruppo, "Riprendi" l'ultimo canale visto, e in alto cosa va in onda sul canale selezionato.
+## Cosa fa
 
-Solo flussi gratuiti e pubblici delle emittenti; alcuni funzionano solo dall'Italia.
+**Lista canali**
+- 45 canali con logo, numero, programma in onda e barra di avanzamento (guida TV in `epg.json`).
+- In alto, il riquadro del canale selezionato: programma in onda, orari, programma successivo.
+- Filtri: Tutti, Preferiti, Rai, Mediaset, Discovery, Altri. Il filtro scelto resta salvato.
+- **Riprendi**: riapre l'ultimo canale visto, anche dopo aver chiuso l'app.
+- Preferiti in testa alla lista.
 
-## Canali Rai
+**Durante la visione**
+- Barra in basso con logo, titolo, avanzamento, programma successivo, ora e risoluzione.
+- Pulsanti: Canali, Precedente, Successivo, Ultimo canale, Preferito, Audio (lingua, se il canale ha più tracce), Formato (Adatta / Riempi / Estendi), Timer (ferma la riproduzione dopo 30–120 minuti).
+- **Riconnessione automatica**: se la rete cade mentre un canale va, l'app riprova da sola 8 volte (5, 10, 20, 30, 30, 30, 60, 60 secondi) e riparte subito se il browser segnala il ritorno della rete.
+- Se il video si congela per ~12 secondi, la diretta riparte da sola.
 
-Il relinker Rai concede il CORS solo a `www.raiplay.it`, quindi dal browser della TV i canali Rai non partono con hls.js. In `proxy/` c'è un Cloudflare Worker che inoltra la richiesta e aggiunge il CORS:
+## Telecomando
 
-    cd proxy && npx wrangler deploy
+| Tasto | Nella lista | Durante la visione |
+|---|---|---|
+| Frecce | Spostano la selezione (su dalla prima riga: filtri) | Sinistra/destra/OK: aprono i pulsanti |
+| OK | Guarda il canale (tenuto premuto: preferito) | Apre / attiva i pulsanti |
+| Su/giù, CH+/CH− | — | Canale precedente / successivo |
+| Numeri | Vanno al canale | Cambiano canale |
+| Rosso | — | Formato immagine |
+| Verde | — | Lingua audio |
+| Giallo | Preferito | Preferito |
+| Blu | Riprendi l'ultimo canale | Torna al canale precedente |
+| Indietro | — | Chiude i pulsanti, poi torna alla lista |
 
-Poi metti l'URL del Worker in `RAI_PROXY` in `index.html`. Rai blocca le connessioni dall'estero: se il Worker risponde 403, il nodo Cloudflare non è in Italia.
+**Nel TV Browser i tasti potrebbero non arrivare alla pagina**: le frecce muovono il puntatore. Tutto funziona anche col puntatore (clic su canali, stelle, filtri e pulsanti). Per usare il telecomando installa l'app come icona (sotto). Per vedere quali tasti arrivano davvero apri l'indirizzo con `?keys`: compare un riquadro con i codici dei tasti premuti.
 
-Test: `node proxy/worker.test.mjs` (usa la rete e serve un IP italiano).
+## Installazione sul TV
+
+### Dal TV Browser (sempre funzionante)
+Apri l'indirizzo nel TV Browser e salvalo nei preferiti. Si naviga col puntatore.
+
+### Come app nell'elenco del TV (consigliato)
+Nell'elenco app tutti i tasti del telecomando arrivano alla pagina.
+
+- **`hisense://debug`**: nel TV Browser scrivi `hisense://debug`, inserisci nome e indirizzo, premi Install. Non è una funzione ufficiale e su alcuni firmware recenti non esiste più.
+- **Con Sidee dal PC** (PC e TV sulla stessa rete). [Sidee](https://github.com/Empi9245/Sidee) (MIT) abbina il PC al TV col PIN; lo script `tools/tile.py` di [cleanyourtv-vidaa](https://github.com/mrsultan26/cleanyourtv-vidaa) aggiunge l'icona con un indirizzo a scelta. Su Linux, da un terminale:
+
+  ```bash
+  mkdir -p ~/vidaa-tools && cd ~/vidaa-tools
+  git clone https://github.com/Empi9245/Sidee.git sidee
+  git clone https://github.com/mrsultan26/cleanyourtv-vidaa.git
+  python3 -m venv venv && ./venv/bin/pip install -r sidee/requirements.txt
+
+  cd sidee
+  ../venv/bin/python sidee.py discover          # stampa l'IP del TV
+  ../venv/bin/python sidee.py pair IP_DEL_TV    # inserisci il PIN mostrato dal TV
+
+  cd ../cleanyourtv-vidaa
+  ../venv/bin/python tools/tile.py add tvlibera "TV Libera" https://simonegalati21.github.io/tv-channel/
+  ```
+
+  `REGISTERED` = installata; l'icona è in fondo all'elenco app. Un'icona non si può modificare: per cambiarla cancellala dal TV o usa un id nuovo. Sidee è testato soprattutto sul firmware U09.60 e su Linux non è supportato ufficialmente. Il file di abbinamento (`session.json`) permette di controllare il TV: tienilo privato.
+
+Gli aggiornamenti dell'app arrivano da soli: l'indirizzo non cambia.
+
+## Note tecniche
+
+- **Player**: i flussi HLS partono con hls.js e, se fallisce, col lettore della TV; i DASH (Mediaset) con dash.js. Su VIDAA hls.js parte molto prima del lettore della TV. Entrambi partono stimando 5 Mbit/s, quindi in alta qualità.
+- **Rai**: il relinker Rai concede il CORS solo a `www.raiplay.it`, quindi hls.js fallisce e il canale parte col lettore della TV. Sul TV funziona; nel browser del PC no. Per il PC c'è un Cloudflare Worker in `proxy/` (non pubblicato): `cd proxy && npx wrangler deploy`, poi l'URL va in `RAI_PROXY` in `index.html`. Rai blocca le connessioni dall'estero: se il Worker risponde 403 il nodo Cloudflare non è in Italia. Test: `node proxy/worker.test.mjs` (serve un IP italiano).
+- **TV8**: il flusso ha un token Sky che scade, quindi l'indirizzo viene letto all'avvio da [tvita.m3u](https://maginetweb-arch.github.io/tileoplayer/tvita.m3u). È in 854×480: è il massimo di quel flusso. Se la lista non è raggiungibile, TV8 rimanda al sito ufficiale.
+- **Loghi**: dal repo [maginetweb-arch/TVITALIA](https://github.com/maginetweb-arch/TVITALIA); se un logo manca si vede il nome.
+- **Guida TV**: `epg.json` è generato da `epg/build.mjs` con una GitHub Action ogni 3 ore. Nei fork le Action programmate sono disattivate: per attivarle vai nella scheda Actions del repo. Altrimenti si può allineare `epg.json` all'originale con `git pull upstream main`.
+- **Grafica**: palette "Video Streaming/OTT" della skill [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), font Inter, icone SVG.
+- **Compatibilità**: VIDAA U9 usa Chrome 111, i modelli più vecchi Chrome 77; il codice è ES5 (`var`, niente `?.`).
+- **Test dei canali**: apri l'indirizzo con `?test` per controllare quali flussi rispondono.
