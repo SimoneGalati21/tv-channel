@@ -334,7 +334,7 @@ var CHANNELS = [
   [4, "Rete 4", "mediaset", [msf("r4")]],
   [5, "Canale 5", "mediaset", [msf("c5")]],
   [6, "Italia 1", "mediaset", [msf("i1")]],
-  [7, "La7", "altri", ["https://d3749synfikwkv.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-74ylxpgd78bpb/Live.m3u8"], "https://www.la7.it/dirette-tv"],
+  [7, "La7", "altri", ["https://d1chghleocc9sm.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-evfku205gqrtf/Live.m3u8"], "https://www.la7.it/dirette-tv"],
   [8, "TV8", "altri", [], "https://tv8.it/streaming.html"],
   [9, "Nove", "wbd", [wb("NOVE"), wbd(1, 1831, "nove")]],
   [20, "20 Mediaset", "mediaset", [msf("lb")]],
@@ -345,7 +345,7 @@ var CHANNELS = [
   [25, "Rai Premium", "rai", [RAI + "746992"], rp("raipremium")],
   [27, "Twentyseven", "mediaset", [msf("ts")]],
   [28, "TV2000", "altri", ["https://hls-live-tv2000.akamaized.net/hls/live/2028510/tv2000/master.m3u8"]],
-  [29, "La7 Cinema", "altri", ["https://d15umi5iaezxgx.cloudfront.net/LA7D/CLN/HLS-B/Live.m3u8", "https://d15umi5iaezxgx.cloudfront.net/LA7D/CLN/HLS/Live.m3u8"], "https://www.la7.it/dirette-tv"],
+  [29, "La7 Cinema", "altri", ["https://d15umi5iaezxgx.cloudfront.net/HBBTV/LA7D/DASH/Live.mpd"], "https://www.la7.it/dirette-tv"],
   [30, "La5", "mediaset", [msf("ka")]],
   [31, "Real Time", "wbd", [wb("REALTIME"), wbd(2, 1835, "realtime")]],
   [33, "Food Network", "wbd", [wb("FOODNETWORK"), wbd(3, 1836, "foodnetwork")]],
@@ -390,11 +390,19 @@ function logoHtml(c) {
   return '<img alt="' + c[1] + '" src="' + LOGO_BASE + LOGOS[c[0]] + ".png\" onerror=\"this.outerHTML='" + txt + "'\">";
 }
 
-// TV8 ha un token Sky che scade: lo prendo dalla lista tvita.m3u, che i manutentori tengono aggiornata
-var TV8_RE = /tvg-id="Tv8\.it"[^\n]*\r?\n(https?:\/\/\S+)/;
+// Indirizzi che cambiano (TV8 ha un token Sky che scade, La7 ha già cambiato dominio): li leggo da tvita.m3u,
+// che i manutentori tengono aggiornata, e li provo per primi; quelli scritti sopra restano di riserva
+var TVITA = { 7: "La7.it", 8: "Tv8.it", 29: "LA7 Cinema.it" };
+function tvitaUrl(text, id) {
+  // riga #EXTINF, eventuali righe # (con #KODIPROP il flusso ha DRM: scartato), poi l'indirizzo
+  var m = text.match(new RegExp('tvg-id="' + id.replace(/\./g, "\\.") + '"[^\\n]*\\r?\\n((?:#[^\\n]*\\r?\\n)*)(https?:\\/\\/\\S+)'));
+  return m && m[1].indexOf("KODIPROP") === -1 ? m[2] : null;
+}
 fetch("https://maginetweb-arch.github.io/tileoplayer/tvita.m3u").then(function (r) { return r.text(); }).then(function (t) {
-  var m = t.match(TV8_RE);
-  for (var i = 0; m && i < CHANNELS.length; i++) if (CHANNELS[i][0] === 8) CHANNELS[i][3].push(m[1]);
+  for (var i = 0; i < CHANNELS.length; i++) {
+    var id = TVITA[CHANNELS[i][0]], u = id && tvitaUrl(t, id);
+    if (u && CHANNELS[i][3].indexOf(u) === -1) CHANNELS[i][3].unshift(u);
+  }
 }).catch(function () {});
 
 // ---------- stato e impostazioni salvate ----------
