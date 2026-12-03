@@ -585,7 +585,8 @@ var tried = [], playId = 0, nativeNext = null, startTimer = null;
 var ENV = {
   nativeHls: !!video.canPlayType && video.canPlayType("application/vnd.apple.mpegurl") !== "",
   nativeDash: !!video.canPlayType && video.canPlayType("application/dash+xml") !== "",
-  mse: !!(window.MediaSource || window.WebKitMediaSource),
+  // iPhone (iOS 17.1+) ha solo ManagedMediaSource, che dash.js 4.7.4 sa usare: senza, Mediaset veniva scartato
+  mse: !!(window.MediaSource || window.WebKitMediaSource || window.ManagedMediaSource),
   hlsjs: !!(window.Hls && Hls.isSupported()),
   dashjs: !!window.dashjs
 };
